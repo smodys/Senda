@@ -78,11 +78,9 @@ export default function Home() {
               Registra un nuevo episodio →
             </a>
 
-            <a
-              href="#features"
-              className="rounded-xl border border-[#DDE7DF] bg-white px-7 py-4 text-sm font-semibold text-[#53675C] transition hover:border-[#286B50]"
-            >
-              Descubre más
+            <a href="/community"
+              className="rounded-xl border border-[#DDE7DF] bg-white px-7 py-4 text-sm font-semibold text-[#53675C] transition hover:border-[#286B50]">
+              Descubre nuestra comunidad
             </a>
           </div>
         </div>
