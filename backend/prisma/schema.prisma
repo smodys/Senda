@@ -1,0 +1,116 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+model User{
+  id Int @id @default(autoincrement())
+  name String
+  username String @unique
+  email String @unique
+  password String
+  createdAt DateTime @default(now())
+
+  episodes Episode[]
+  factors Factor[]
+  posts Post[]
+  comments Comment[]
+  likes Like[]
+}
+
+model Episode{
+  id Int @id @default(autoincrement())
+  userId Int
+  date DateTime @db.Date
+  startTime DateTime @db.Time(0)
+  endTime DateTime? @db.Time(0)
+  intensity Int
+  location String
+  notes String?
+
+  symptoms EpisodeSymptom[]
+  factors EpisodeFactor[]
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Symptom{
+  id Int @id @default(autoincrement())
+  name String
+  episodes EpisodeSymptom[]
+}
+
+model EpisodeSymptom{
+  episodeId Int
+  symptomId Int
+
+  episode Episode @relation(fields: [episodeId], references: [id])
+  symptom Symptom @relation(fields: [symptomId], references: [id])
+
+  @@id([episodeId, symptomId])
+}
+
+model Factor{
+  id Int @id @default(autoincrement())
+  name String
+  category String
+  isCustom Boolean @default(false)
+  userId Int?
+
+  episodes EpisodeFactor[]
+  user User? @relation(fields: [userId], references: [id])
+}
+
+model EpisodeFactor{
+  episodeId Int
+  factorId Int
+
+  episode Episode @relation(fields: [episodeId], references: [id])
+  factor Factor @relation(fields: [factorId], references: [id])
+
+  @@id([episodeId, factorId])
+}
+
+model Post{
+  id Int @id @default(autoincrement())
+  userId Int
+  content String
+  createdAt DateTime @default(now())
+
+  comments Comment[]
+  likes Like[]
+  user User @relation(fields: [userId], references: [id])
+
+}
+
+model Comment{
+  id Int @id @default(autoincrement())
+  userId Int
+  postId Int
+  content String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+  post Post @relation(fields: [postId], references: [id])
+}
+
+model Like{
+  userId Int
+  postId Int
+  createdAt DateTime @default(now())
+
+
+  user User @relation(fields: [userId], references: [id])
+  post Post @relation(fields: [postId], references: [id])
+
+  @@id([userId, postId])
+
+}
