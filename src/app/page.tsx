@@ -72,10 +72,10 @@ export default function Home() {
 
           <div className="mt-9 flex flex-wrap items-center gap-4">
             <a
-              href="/dashboard"
+              href="/register"
               className="rounded-xl bg-[#286B50] px-7 py-4 text-sm font-semibold text-white shadow-lg shadow-[#286B50]/15 transition hover:-translate-y-0.5 hover:bg-[#1F563F]"
             >
-              Registra un nuevo episodio →
+              Empieza con Senda →
             </a>
 
             <a href="/community"
@@ -144,7 +144,7 @@ export default function Home() {
                 {[35, 65, 45, 85, 30, 55, 40].map((height, index) => (
                   <div
                     key={index}
-                    className="flex flex-1 flex-col items-center gap-2"
+                    className="flex h-full flex-1 flex-col items-center justify-end gap-2"
                   >
                     <div
                       className="w-full rounded-t-lg bg-[#83A995]"

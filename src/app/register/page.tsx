@@ -2,17 +2,27 @@
 "use client";
 import Link from "next/link";
 import {useState} from "react";
+import { useRouter } from "next/navigation";
+import { apiFetch } from "../../lib/api";
 export default function RegisterPage() {
     const [nombre, setNombre] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
-    function registrarUsuario(e: React.SyntheticEvent<HTMLFormElement>) {
+    const [username, setUsername] = useState("");
+    const [cargando, setCargando] = useState(false);
+    const router = useRouter();
+    async function registrarUsuario(e: React.SyntheticEvent<HTMLFormElement>) {
         e.preventDefault();
         if (nombre.trim() === "" ||
+        username.trim() === "" ||
         email.trim() === "" ||
         password.trim() === "") {
             setError("Todos los campos son obligatorios");
+            return;
+        }
+         if (username.trim().length < 3) {
+            setError("El nombre de usuario debe tener al menos 3 caracteres");
             return;
         }
         if (password.length < 8) {
@@ -20,9 +30,30 @@ export default function RegisterPage() {
             return;
         }
         setError("");
-        console.log("Formulario enviado");
-        console.log("Nombre:", nombre);
-        console.log("Email:", email);
+        setCargando(true);
+
+        try {
+            await apiFetch("/api/auth/register", {
+                method: "POST",
+                body: JSON.stringify({
+                    name: nombre,
+                    username,
+                    email,
+                    password
+                })
+            });
+
+            router.push("/login");
+
+        } catch (error) {
+            setError(
+                error instanceof Error
+                    ? error.message
+                    : "No se pudo crear la cuenta"
+            );
+        } finally {
+            setCargando(false);
+        }
     }
     return (
         <main className="min-h-screen flex items-center justify-center bg-[#F7F9F7] px-4 py-12">
@@ -49,6 +80,13 @@ export default function RegisterPage() {
                             className="w-full rounded-lg border border-[#DDE7DF] px-4 py-3 outline-none focus:border-[#286B50] focus:ring-2 focus:ring-[#286B50]/20"
                         />
                     </div>
+                    <div className="space-y-2">
+                    <label htmlFor="username" className="block text-sm font-semibold text-[#173D32]">
+                        Nombre de usuario
+                    </label>
+                    <input required minLength={3} value={username} onChange={(e) => setUsername(e.target.value)} id="username" type="text"  className="w-full rounded-lg border border-[#DDE7DF] px-4 py-3 outline-none focus:border-[#286B50] focus:ring-2 focus:ring-[#286B50]/20"
+                    />
+                </div>
 
                     <div className="space-y-2">
                         <label htmlFor="email" className="block text-sm font-semibold text-[#173D32]">
@@ -76,9 +114,10 @@ export default function RegisterPage() {
 
                     <button
                         type="submit"
+                        disabled={cargando}
                         className="w-full rounded-lg bg-[#286B50] py-3 font-semibold text-white transition-colors hover:bg-[#173D32] focus:outline-none focus:ring-2 focus:ring-[#286B50] focus:ring-offset-2"
                     >
-                        Crear cuenta
+                        {cargando ? "Creando cuenta..." : "Crear cuenta"}
                     </button>                
                     <p>¿Ya tienes una cuenta? <Link href="/login" className="text-[#286B50] font-semibold hover:underline">Inicia sesión</Link></p>
                 </form>

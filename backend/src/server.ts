@@ -1,10 +1,39 @@
 import express from "express";
-import { registerSchema } from "./schemas/userSchema.js";
+import session from "express-session";
+import { sessionStore } from "./lib/sessionStore.js";
+import { prisma } from "./lib/prisma.js";
+import authRoutes from "./routes/authRoutes.js";
+import episodeRoutes from "./routes/episodeRoutes.js";
+import symptomRoutes from "./routes/symptomRoutes.js";
+import factorRoutes from "./routes/factorRoutes.js";
+import communityRoutes from "./routes/communityRoutes.js";
+import cors from "cors";
 const app = express();
-
+app.use(cors({
+    origin: "http://localhost:3000",
+    credentials: true
+}));
 const PORT = 3001;
 
 app.use(express.json());
+app.use(session({
+    name: "senda.sid",
+    secret: process.env.SESSION_SECRET!,
+    store: sessionStore,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        secure: false,
+        sameSite: "lax",
+        maxAge: 1000 * 60 * 60 * 24
+    }
+}));
+app.use("/api/episodes", episodeRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api/symptoms", symptomRoutes);
+app.use("/api/factors", factorRoutes);
+app.use("/api/community", communityRoutes);
 
 app.get("/", (req, res) => {
     res.send("API de Senda funcionando");
@@ -15,22 +44,26 @@ app.get("/api/health", (req, res) => {
         message: "Senda API funcionando"
     });
 });
-app.post("/api/register", (req, res) => {
-    const resultado = registerSchema.safeParse(req.body);
 
-    if (!resultado.success) {
-        return res.status(400).json({
-            message: "Datos no válidos",
-            errors: resultado.error.issues
+
+
+
+app.get("/api/db-test", async (req, res) => {
+    try {
+        await prisma.$queryRaw`SELECT 1`;
+
+        res.json({
+            status: "ok",
+            message: "Conexión con MySQL correcta"
+        });
+    } catch (error) {
+        console.error("Error al conectar con MySQL:", error);
+
+        res.status(500).json({
+            status: "error",
+            message: "No se pudo conectar con la base de datos"
         });
     }
-
-    const { name, email } = resultado.data;
-
-    return res.status(200).json({
-        message: "Datos válidos",
-        user: { name, email }
-    });
 });
 app.listen(PORT, () => {
     console.log(`Servidor escuchando en http://localhost:${PORT}`);
